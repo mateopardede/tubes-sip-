@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebGIS LCPA – Jalan Tol Bali | ITS 2026</title>
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════
+     NAVIGATION BAR
+═══════════════════════════════════════════════ -->
+<nav class="navbar" id="navbar">
+    <div class="nav-container">
+        <div class="nav-brand">
+            <div class="nav-logo">
+                <i class="fa-solid fa-route"></i>
+            </div>
+            <div class="nav-brand-text">
+                <span class="brand-title">WebGIS LCPA</span>
+                <span class="brand-sub">Jalan Tol Bali</span>
+            </div>
+        </div>
+        <ul class="nav-links" id="navLinks">
+            <li><a href="#beranda" class="nav-link active">Beranda</a></li>
+            <li><a href="#peta" class="nav-link">Peta Interaktif</a></li>
+            <li><a href="#metodologi" class="nav-link">Metodologi</a></li>
+            <li><a href="#dashboard" class="nav-link">Dashboard</a></li>
+            <li><a href="#analisis" class="nav-link">Analisis</a></li>
+            <li><a href="#tim" class="nav-link">Tim Penyusun</a></li>
+            <li><a href="#referensi" class="nav-link">Referensi</a></li>
+        </ul>
+        <button class="nav-toggle" id="navToggle" aria-label="Toggle menu">
+            <span></span><span></span><span></span>
+        </button>
+    </div>
+</nav>
+
+<!-- ═══════════════════════════════════════════════
+     HERO SECTION
+═══════════════════════════════════════════════ -->
+<section class="hero" id="beranda">
+    <!-- Animated map background via canvas -->
+    <div class="hero-map-bg" id="heroBg"></div>
+    <div class="hero-overlay"></div>
+    <div class="hero-grid-lines"></div>
+
+    <div class="hero-content">
+        <div class="hero-badge">
+            <span class="badge-dot"></span>
+            Teknik Geomatika — ITS 2026
+        </div>
+        <h1 class="hero-title">
+            Analisis Jalur Optimal<br>
+            <span class="hero-accent">Jalan Tol Bali</span>
+        </h1>
+        <p class="hero-subtitle">
+            Menggunakan <strong>Least Cost Path Analysis (LCPA)</strong> untuk menentukan
+            jalur pembangunan jalan tol paling efisien dari Pelabuhan Gilimanuk
+            menuju Kota Denpasar berdasarkan topografi, tata guna lahan, kawasan
+            lindung, dan aksesibilitas transportasi.
+        </p>
+        <div class="hero-stats">
+            <div class="hstat"><span class="hstat-val">110,1 km</span><span class="hstat-lbl">Jalur Simulasi 1</span></div>
+            <div class="hstat-divider"></div>
+            <div class="hstat"><span class="hstat-val">110,2 km</span><span class="hstat-lbl">Jalur Simulasi 2</span></div>
+            <div class="hstat-divider"></div>
+            <div class="hstat"><span class="hstat-val">5.636 km²</span><span class="hstat-lbl">Area Analisis</span></div>
+        </div>
+        <div class="hero-actions">
+            <a href="#peta" class="btn btn-primary">
+                <i class="fa-solid fa-map-location-dot"></i> Mulai Eksplorasi
+            </a>
+            <a href="#metodologi" class="btn btn-outline">
+                <i class="fa-solid fa-book-open"></i> Lihat Metodologi
+            </a>
+        </div>
+    </div>
+
+    <div class="hero-scroll-indicator">
+        <div class="scroll-mouse">
+            <div class="scroll-wheel"></div>
+        </div>
+        <span>Scroll untuk erksplorasi</span>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     LATAR BELAKANG
+═══════════════════════════════════════════════ -->
+<section class="section bg-light" id="latarbelakang">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-eyebrow">Konteks Penelitian</span>
+            <h2 class="section-title">Latar Belakang</h2>
+        </div>
+        <div class="latar-grid">
+            <div class="latar-card latar-main">
+                <div class="latar-icon"><i class="fa-solid fa-road"></i></div>
+                <h3>Kebutuhan Infrastruktur Bali</h3>
+                <p>
+                    Pertumbuhan aktivitas ekonomi dan mobilitas di Pulau Bali menyebabkan
+                    kebutuhan peningkatan infrastruktur transportasi yang lebih efektif dan
+                    efisien. Sebagai destinasi wisata internasional, Bali menghadapi tantangan
+                    kemacetan yang semakin kritis, terutama di koridor Gilimanuk–Denpasar.
+                </p>
+                <p>
+                    Oleh karena itu, dilakukan analisis jalur pembangunan jalan tol menggunakan
+                    metode <strong>Least Cost Path Analysis (LCPA)</strong> untuk memperoleh rute
+                    yang optimal dengan mempertimbangkan aspek ekonomi, teknis, dan lingkungan.
+                </p>
+            </div>
+            <div class="tujuan-list">
+                <h3 class="tujuan-title"><i class="fa-solid fa-bullseye"></i> Tujuan Penelitian</h3>
+                <ul class="tujuan-items">
+                    <li>
+                        <div class="tujuan-num">01</div>
+                        <div>Menentukan jalur pembangunan jalan tol yang optimal dari Gilimanuk ke Denpasar</div>
+                    </li>
+                    <li>
+                        <div class="tujuan-num">02</div>
+                        <div>Mengurangi biaya konstruksi dengan menghindari area berbiaya tinggi</div>
+                    </li>
+                    <li>
+                        <div class="tujuan-num">03</div>
+                        <div>Menghindari kawasan lindung dan area konservasi alam Bali</div>
+                    </li>
+                    <li>
+                        <div class="tujuan-num">04</div>
+                        <div>Mendukung konektivitas dan pemerataan wilayah Provinsi Bali</div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     PETA INTERAKTIF
+═══════════════════════════════════════════════ -->
+<section class="section section-map" id="peta">
+    <div class="map-section-header">
+        <div class="container">
+            <span class="section-eyebrow">Visualisasi Spasial</span>
+            <h2 class="section-title white">Peta Interaktif</h2>
+            <p class="section-desc white">Eksplorasi data spasial analisis LCPA Jalan Tol Bali secara interaktif</p>
+        </div>
+    </div>
+
+    <div class="map-wrapper">
+        <!-- Basemap Switcher -->
+        <div class="map-basemap-switcher">
+            <button class="basemap-btn active" data-basemap="osm" title="OpenStreetMap">
+                <i class="fa-solid fa-map"></i> OSM
+            </button>
+            <button class="basemap-btn" data-basemap="satellite" title="Satellite">
+                <i class="fa-solid fa-satellite"></i> Satelit
+            </button>
+            <button class="basemap-btn" data-basemap="topo" title="Topographic">
+                <i class="fa-solid fa-mountain"></i> Topo
+            </button>
+        </div>
+
+        <!-- Layer Panel Toggle -->
+        <button class="layer-panel-toggle" id="layerPanelToggle" title="Toggle Layer Panel">
+            <i class="fa-solid fa-layer-group"></i>
+        </button>
+
+        <!-- Layer Control Panel -->
+        <div class="layer-panel" id="layerPanel">
+            <div class="layer-panel-header">
+                <h4><i class="fa-solid fa-layer-group"></i> Layer Control</h4>
+                <button class="layer-panel-close" id="layerPanelClose"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="layer-panel-body">
+                <div class="layer-group">
+                    <div class="layer-group-title">
+                        <i class="fa-solid fa-map-pin"></i> Administrasi
+                    </div>
+                    <label class="layer-toggle"><input type="checkbox" id="layerAdmin" checked> <span>Batas Kabupaten/Kota</span></label>
+                </div>
+                <div class="layer-group">
+                    <div class="layer-group-title">
+                        <i class="fa-solid fa-tree"></i> Data Analisis
+                    </div>
+                    <label class="layer-toggle"><input type="checkbox" id="layerSlope" checked> <span>Kemiringan Lereng (Slope)</span></label>
+                    <label class="layer-toggle"><input type="checkbox" id="layerHazard" checked> <span>Indeks Multi Bahaya</span></label>
+                    <label class="layer-toggle"><input type="checkbox" id="layerLanduse" checked> <span>Penggunaan Lahan</span></label>
+                    <label class="layer-toggle"><input type="checkbox" id="layerSoil" checked> <span>Jenis Tanah</span></label>
+                </div>
+                <div class="layer-group">
+                    <div class="layer-group-title">
+                        <i class="fa-solid fa-route"></i> Jalur LCPA
+                    </div>
+                    <label class="layer-toggle"><input type="checkbox" id="layerLcpa1" checked>
+                        <span><span class="layer-dot" style="background:#22c55e"></span> LCPA Simulasi 1</span>
+                    </label>
+                    <label class="layer-toggle"><input type="checkbox" id="layerLcpa2" checked>
+                        <span><span class="layer-dot" style="background:#ef4444"></span> LCPA Simulasi 2</span>
+                    </label>
+                </div>
+                <div class="layer-group">
+                    <div class="layer-group-title">
+                        <i class="fa-solid fa-location-dot"></i> Infrastruktur
+                    </div>
+                    <label class="layer-toggle"><input type="checkbox" id="layerPort" checked> <span>Pelabuhan Gilimanuk</span></label>
+                    <label class="layer-toggle"><input type="checkbox" id="layerCity" checked> <span>Kota Denpasar</span></label>
+                    <label class="layer-toggle"><input type="checkbox" id="layerAirport" checked> <span>Bandara Ngurah Rai</span></label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Map Container -->
+        <div id="mainMap"></div>
+
+        <!-- Map Legend -->
+        <div class="map-legend" id="mapLegend">
+            <div class="legend-header">
+                <strong>Legenda</strong>
+                <button class="legend-toggle-btn" id="legendToggle"><i class="fa-solid fa-chevron-down"></i></button>
+            </div>
+            <div class="legend-body" id="legendBody">
+                <div class="legend-section">
+                    <div class="legend-subtitle">Jalur LCPA</div>
+                    <div class="legend-item"><span class="legend-line" style="background:#22c55e"></span> Simulasi 1 (110,1 km)</div>
+                    <div class="legend-item"><span class="legend-line" style="background:#ef4444"></span> Simulasi 2 (110,2 km)</div>
+                </div>
+                <div class="legend-section">
+                    <div class="legend-subtitle">Cost Surface</div>
+                    <div class="legend-item"><span class="legend-color" style="background:#16a34a"></span> Cost Rendah</div>
+                    <div class="legend-item"><span class="legend-color" style="background:#eab308"></span> Cost Sedang</div>
+                    <div class="legend-item"><span class="legend-color" style="background:#dc2626"></span> Cost Tinggi</div>
+                </div>
+                <div class="legend-section">
+                    <div class="legend-subtitle">Penggunaan Lahan</div>
+                    <div class="legend-item"><span class="legend-color" style="background:#166534"></span> Hutan Lindung</div>
+                    <div class="legend-item"><span class="legend-color" style="background:#4ade80"></span> Pertanian/Sawah</div>
+                    <div class="legend-item"><span class="legend-color" style="background:#fb923c"></span> Permukiman</div>
+                    <div class="legend-item"><span class="legend-color" style="background:#a3e635"></span> Perkebunan</div>
+                    <div class="legend-item"><span class="legend-color" style="background:#3b82f6"></span> Badan Air</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Coordinate Display -->
+        <div class="map-coords" id="mapCoords">
+            <i class="fa-solid fa-crosshairs"></i>
+            <span id="coordText">Arahkan kursor ke peta</span>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     DASHBOARD STATISTIK
+═══════════════════════════════════════════════ -->
+<section class="section" id="dashboard">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-eyebrow">Ringkasan Data</span>
+            <h2 class="section-title">Dashboard Statistik</h2>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card" data-aos="fade-up">
+                <div class="stat-icon-wrap green">
+                    <i class="fa-solid fa-road"></i>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-label">Panjang Jalur Simulasi 1</div>
+                    <div class="stat-value" data-target="110.1">0</div>
+                    <div class="stat-unit">km</div>
+                    <div class="stat-badge green">LCPA Sim. 1</div>
+                </div>
+            </div>
+            <div class="stat-card" data-aos="fade-up" data-delay="100">
+                <div class="stat-icon-wrap red">
+                    <i class="fa-solid fa-route"></i>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-label">Panjang Jalur Simulasi 2</div>
+                    <div class="stat-value" data-target="110.2">0</div>
+                    <div class="stat-unit">km</div>
+                    <div class="stat-badge red">LCPA Sim. 2</div>
+                </div>
+            </div>
+            <div class="stat-card" data-aos="fade-up" data-delay="200">
+                <div class="stat-icon-wrap blue">
+                    <i class="fa-solid fa-map"></i>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-label">Luas Area Analisis</div>
+                    <div class="stat-value" data-target="5636">0</div>
+                    <div class="stat-unit">km²</div>
+                    <div class="stat-badge blue">Provinsi Bali</div>
+                </div>
+            </div>
+            <div class="stat-card" data-aos="fade-up" data-delay="300">
+                <div class="stat-icon-wrap purple">
+                    <i class="fa-solid fa-layer-group"></i>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-label">Parameter Analisis</div>
+                    <div class="stat-value" data-target="4">0</div>
+                    <div class="stat-unit">parameter</div>
+                    <div class="stat-badge purple">LCPA Input</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     METODOLOGI
+═══════════════════════════════════════════════ -->
+<section class="section bg-dark" id="metodologi">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-eyebrow light">Alur Kerja</span>
+            <h2 class="section-title white">Metode Least Cost Path Analysis</h2>
+            <p class="section-desc white-50">
+                LCPA merupakan metode analisis spasial untuk menentukan jalur optimal
+                berdasarkan akumulasi biaya terendah dari berbagai parameter yang mempengaruhi
+                pembangunan infrastruktur.
+            </p>
+        </div>
+
+        <div class="methodology-timeline">
+            <div class="timeline-item" data-step="1">
+                <div class="timeline-node">
+                    <span>01</span>
+                </div>
+                <div class="timeline-content">
+                    <h4>Pengumpulan Data</h4>
+                    <p>Data DEM NASIONAL, peta penggunaan lahan, data tanah, indeks bahaya bencana, dan data infrastruktur dari BIG, DEMNAS, serta sumber terbuka lainnya.</p>
+                </div>
+            </div>
+            <div class="timeline-item" data-step="2">
+                <div class="timeline-node">
+                    <span>02</span>
+                </div>
+                <div class="timeline-content">
+                    <h4>Persiapan Data</h4>
+                    <p>Proyeksi ulang seluruh data ke sistem koordinat yang seragam (UTM Zone 50S), clipping sesuai batas administrasi Provinsi Bali.</p>
+                </div>
+            </div>
+            <div class="timeline-item" data-step="3">
+                <div class="timeline-node">
+                    <span>03</span>
+                </div>
+                <div class="timeline-content">
+                    <h4>Pembuatan Raster Cost</h4>
+                    <p>Setiap parameter dikonversi menjadi raster cost dengan nilai 1–5 berdasarkan tingkat hambatan terhadap pembangunan infrastruktur jalan.</p>
+                </div>
+            </div>
+            <div class="timeline-item" data-step="4">
+                <div class="timeline-node">
+                    <span>04</span>
+                </div>
+                <div class="timeline-content">
+                    <h4>Pembobotan Parameter</h4>
+                    <p>Setiap parameter diberi bobot sesuai dua skenario simulasi menggunakan metode scoring dan pembobotan spasial berbasis AHP.</p>
+                </div>
+            </div>
+            <div class="timeline-item" data-step="5">
+                <div class="timeline-node">
+                    <span>05</span>
+                </div>
+                <div class="timeline-content">
+                    <h4>Cost Distance Analysis</h4>
+                    <p>Perhitungan akumulasi jarak biaya dari titik asal (Pelabuhan Gilimanuk) menggunakan fungsi Cost Distance pada GIS.</p>
+                </div>
+            </div>
+            <div class="timeline-item" data-step="6">
+                <div class="timeline-node">
+                    <span>06</span>
+                </div>
+                <div class="timeline-content">
+                    <h4>Cost Back Link Analysis</h4>
+                    <p>Pembuatan raster arah (back link) yang menunjukkan arah pergerakan menuju jalur dengan biaya akumulatif terendah.</p>
+                </div>
+            </div>
+            <div class="timeline-item" data-step="7">
+                <div class="timeline-node">
+                    <span>07</span>
+                </div>
+                <div class="timeline-content">
+                    <h4>Least Cost Path Analysis</h4>
+                    <p>Ekstraksi jalur biaya terendah dari titik tujuan (Kota Denpasar) menuju asal menggunakan raster Cost Distance dan Back Link.</p>
+                </div>
+            </div>
+            <div class="timeline-item" data-step="8">
+                <div class="timeline-node">
+                    <span>08</span>
+                </div>
+                <div class="timeline-content">
+                    <h4>Visualisasi & Evaluasi</h4>
+                    <p>Hasil jalur LCPA divisualisasikan dalam WebGIS dan dievaluasi berdasarkan panjang jalur, nilai cost, dan kesesuaian lingkungan.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     PARAMETER DAN BOBOT
+═══════════════════════════════════════════════ -->
+<section class="section" id="analisis">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-eyebrow">Input LCPA</span>
+            <h2 class="section-title">Parameter dan Bobot Analisis</h2>
+        </div>
+
+        <div class="param-tabs">
+            <button class="param-tab active" data-sim="1">Simulasi 1</button>
+            <button class="param-tab" data-sim="2">Simulasi 2</button>
+        </div>
+
+        <div class="param-table-wrap" id="simTable1">
+            <table class="param-table">
+                <thead>
+                    <tr>
+                        <th>Parameter</th>
+                        <th>Bobot</th>
+                        <th>Visualisasi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><i class="fa-solid fa-mountain"></i> Kemiringan Lereng</td>
+                        <td><strong>25%</strong></td>
+                        <td><div class="progress-bar"><div class="progress-fill" style="width:25%;background:#3b82f6"></div></div></td>
+                    </tr>
+                    <tr>
+                        <td><i class="fa-solid fa-seedling"></i> Penggunaan Lahan</td>
+                        <td><strong>25%</strong></td>
+                        <td><div class="progress-bar"><div class="progress-fill" style="width:25%;background:#22c55e"></div></div></td>
+                    </tr>
+                    <tr>
+                        <td><i class="fa-solid fa-triangle-exclamation"></i> Indeks Multi Bahaya</td>
+                        <td><strong>25%</strong></td>
+                        <td><div class="progress-bar"><div class="progress-fill" style="width:25%;background:#f59e0b"></div></div></td>
+                    </tr>
+                    <tr>
+                        <td><i class="fa-solid fa-layer-group"></i> Jenis Tanah</td>
+                        <td><strong>25%</strong></td>
+                        <td><div class="progress-bar"><div class="progress-fill" style="width:25%;background:#a855f7"></div></div></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="param-table-wrap hidden" id="simTable2">
+            <table class="param-table">
+                <thead>
+                    <tr>
+                        <th>Parameter</th>
+                        <th>Bobot</th>
+                        <th>Visualisasi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><i class="fa-solid fa-mountain"></i> Kemiringan Lereng</td>
+                        <td><strong>20%</strong></td>
+                        <td><div class="progress-bar"><div class="progress-fill" style="width:20%;background:#3b82f6"></div></div></td>
+                    </tr>
+                    <tr>
+                        <td><i class="fa-solid fa-seedling"></i> Penggunaan Lahan</td>
+                        <td><strong>40%</strong></td>
+                        <td><div class="progress-bar"><div class="progress-fill" style="width:40%;background:#22c55e"></div></div></td>
+                    </tr>
+                    <tr>
+                        <td><i class="fa-solid fa-triangle-exclamation"></i> Indeks Multi Bahaya</td>
+                        <td><strong>30%</strong></td>
+                        <td><div class="progress-bar"><div class="progress-fill" style="width:30%;background:#f59e0b"></div></div></td>
+                    </tr>
+                    <tr>
+                        <td><i class="fa-solid fa-layer-group"></i> Jenis Tanah</td>
+                        <td><strong>10%</strong></td>
+                        <td><div class="progress-bar"><div class="progress-fill" style="width:10%;background:#a855f7"></div></div></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Cost Surface Legend -->
+        <div class="cost-surface-panel">
+            <h3><i class="fa-solid fa-palette"></i> Interpretasi Cost Surface</h3>
+            <div class="cost-legend-bars">
+                <div class="cost-bar green">
+                    <div class="cost-bar-fill"></div>
+                    <span>Cost Rendah</span>
+                    <small>Kemiringan datar, lahan non-lindung, tanah stabil</small>
+                </div>
+                <div class="cost-bar yellow">
+                    <div class="cost-bar-fill"></div>
+                    <span>Cost Sedang</span>
+                    <small>Kemiringan moderat, lahan pertanian, risiko sedang</small>
+                </div>
+                <div class="cost-bar red">
+                    <div class="cost-bar-fill"></div>
+                    <span>Cost Tinggi</span>
+                    <small>Kawasan lindung, lereng curam, risiko bencana tinggi</small>
+                </div>
+            </div>
+            <p class="cost-note">
+                <i class="fa-solid fa-circle-info"></i>
+                Area berwarna <strong>merah</strong> menunjukkan wilayah berbiaya konstruksi sangat tinggi—
+                umumnya kawasan hutan lindung, lereng >40%, atau zona bahaya bencana.
+            </p>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     VISUALISASI GRAFIK
+═══════════════════════════════════════════════ -->
+<section class="section bg-light">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-eyebrow">Distribusi Data</span>
+            <h2 class="section-title">Visualisasi Grafik</h2>
+        </div>
+
+        <div class="charts-grid">
+            <div class="chart-card">
+                <h4><i class="fa-solid fa-mountain"></i> Distribusi Kemiringan Lereng</h4>
+                <div class="chart-wrap"><canvas id="chartSlope"></canvas></div>
+            </div>
+            <div class="chart-card">
+                <h4><i class="fa-solid fa-seedling"></i> Distribusi Penggunaan Lahan</h4>
+                <div class="chart-wrap"><canvas id="chartLanduse"></canvas></div>
+            </div>
+            <div class="chart-card wide">
+                <h4><i class="fa-solid fa-chart-line"></i> Akumulasi Nilai Cost Sepanjang Jalur LCPA</h4>
+                <div class="chart-wrap"><canvas id="chartCost"></canvas></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     PERBANDINGAN JALUR
+═══════════════════════════════════════════════ -->
+<section class="section bg-dark" id="perbandingan">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-eyebrow light">Komparasi</span>
+            <h2 class="section-title white">Perbandingan Jalur Simulasi</h2>
+            <p class="section-desc white-50">Klik tombol di bawah untuk menampilkan jalur pada peta perbandingan</p>
+        </div>
+
+        <div class="comparison-controls">
+            <button class="comp-btn active" id="showBoth" onclick="showComparison('both')">
+                <i class="fa-solid fa-code-compare"></i> Tampilkan Keduanya
+            </button>
+            <button class="comp-btn sim1" id="showSim1" onclick="showComparison('sim1')">
+                <span class="dot-green"></span> Simulasi 1 Saja
+            </button>
+            <button class="comp-btn sim2" id="showSim2" onclick="showComparison('sim2')">
+                <span class="dot-red"></span> Simulasi 2 Saja
+            </button>
+        </div>
+
+        <div class="comparison-map-wrap">
+            <div id="comparisonMap"></div>
+            <div class="comparison-info">
+                <div class="comp-card" id="compCard1">
+                    <div class="comp-card-header green">
+                        <i class="fa-solid fa-road"></i> Simulasi 1
+                    </div>
+                    <div class="comp-card-body">
+                        <div class="comp-stat"><span>Panjang</span><strong>110,1 km</strong></div>
+                        <div class="comp-stat"><span>Bobot Slope</span><strong>25%</strong></div>
+                        <div class="comp-stat"><span>Bobot Landuse</span><strong>25%</strong></div>
+                        <div class="comp-stat"><span>Bobot Bahaya</span><strong>25%</strong></div>
+                        <div class="comp-stat"><span>Bobot Tanah</span><strong>25%</strong></div>
+                    </div>
+                </div>
+                <div class="comp-card" id="compCard2">
+                    <div class="comp-card-header red">
+                        <i class="fa-solid fa-route"></i> Simulasi 2
+                    </div>
+                    <div class="comp-card-body">
+                        <div class="comp-stat"><span>Panjang</span><strong>110,2 km</strong></div>
+                        <div class="comp-stat"><span>Bobot Slope</span><strong>20%</strong></div>
+                        <div class="comp-stat"><span>Bobot Landuse</span><strong>40%</strong></div>
+                        <div class="comp-stat"><span>Bobot Bahaya</span><strong>30%</strong></div>
+                        <div class="comp-stat"><span>Bobot Tanah</span><strong>10%</strong></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Keunggulan -->
+        <div class="advantages-grid">
+            <h3 class="adv-title"><i class="fa-solid fa-star"></i> Keunggulan Jalur Hasil LCPA</h3>
+            <div class="adv-items">
+                <div class="adv-item"><i class="fa-solid fa-shield-halved"></i><span>Menghindari kawasan konservasi</span></div>
+                <div class="adv-item"><i class="fa-solid fa-coins"></i><span>Mengurangi biaya konstruksi</span></div>
+                <div class="adv-item"><i class="fa-solid fa-minimize"></i><span>Mengoptimalkan panjang jalur</span></div>
+                <div class="adv-item"><i class="fa-solid fa-angles-down"></i><span>Menghindari lereng curam</span></div>
+                <div class="adv-item"><i class="fa-solid fa-signs-post"></i><span>Mendekati jalan eksisting</span></div>
+                <div class="adv-item"><i class="fa-solid fa-network-wired"></i><span>Mendukung konektivitas Bali</span></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     TIM PENGEMBANG
+═══════════════════════════════════════════════ -->
+<section class="section" id="tim">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-eyebrow">Kelompok Penyusun</span>
+            <h2 class="section-title">Tim Pengembang WebGIS</h2>
+            <p class="section-desc">
+                WebGIS ini dikembangkan sebagai proyek analisis spasial pembangunan jalan tol
+                di Bali menggunakan metode Least Cost Path Analysis (LCPA).
+            </p>
+        </div>
+
+        <div class="team-grid">
+            <div class="team-card">
+                <div class="team-avatar">
+                    <div class="avatar-placeholder">KAT</div>
+                    <div class="avatar-ring"></div>
+                </div>
+                <div class="team-info">
+                    <h4>Kaysan Abhinaya Taruna</h4>
+                    <p class="team-nrp">NRP: 5015251070</p>
+                    <span class="team-role gis"><i class="fa-solid fa-map-location-dot"></i> GIS Analysis</span>
+                </div>
+            </div>
+            <div class="team-card">
+                <div class="team-avatar">
+                    <div class="avatar-placeholder">MOP</div>
+                    <div class="avatar-ring"></div>
+                </div>
+                <div class="team-info">
+                    <h4>Mateo Othniel Pardede</h4>
+                    <p class="team-nrp">NRP: 5015251164</p>
+                    <span class="team-role dev"><i class="fa-solid fa-code"></i> WebGIS Developer</span>
+                </div>
+            </div>
+            <div class="team-card">
+                <div class="team-avatar">
+                    <div class="avatar-placeholder">YTS</div>
+                    <div class="avatar-ring"></div>
+                </div>
+                <div class="team-info">
+                    <h4>Yulia Tri Syesarani</h4>
+                    <p class="team-nrp">NRP: 5015251061</p>
+                    <span class="team-role spatial"><i class="fa-solid fa-database"></i> Spatial Data Processor</span>
+                </div>
+            </div>
+            <div class="team-card">
+                <div class="team-avatar">
+                    <div class="avatar-placeholder">FAK</div>
+                    <div class="avatar-ring"></div>
+                </div>
+                <div class="team-info">
+                    <h4>Favian Audric Kenyy</h4>
+                    <p class="team-nrp">NRP: 5015251160</p>
+                    <span class="team-role doc"><i class="fa-solid fa-file-lines"></i> Document</span>
+                </div>
+            </div>
+            <div class="team-card">
+                <div class="team-avatar">
+                    <div class="avatar-placeholder">AFT</div>
+                    <div class="avatar-ring"></div>
+                </div>
+                <div class="team-info">
+                    <h4>Alisha Fathinah Tabina</h4>
+                    <p class="team-nrp">NRP: 5015251151</p>
+                    <span class="team-role doc"><i class="fa-solid fa-file-lines"></i> Document</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     REFERENSI
+═══════════════════════════════════════════════ -->
+<section class="section bg-light" id="referensi">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-eyebrow">Sumber</span>
+            <h2 class="section-title">Referensi &amp; Sumber Data</h2>
+        </div>
+        <div class="ref-grid">
+            <div class="ref-card">
+                <div class="ref-icon"><i class="fa-solid fa-globe"></i></div>
+                <h4>BIG</h4>
+                <p>Badan Informasi Geospasial — Peta Dasar Nasional dan Data Spasial Wilayah Bali</p>
+                <a href="https://www.big.go.id" target="_blank" class="ref-link">big.go.id <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+            </div>
+            <div class="ref-card">
+                <div class="ref-icon"><i class="fa-solid fa-mountain-sun"></i></div>
+                <h4>DEMNAS</h4>
+                <p>Digital Elevation Model Nasional — Data Elevasi Resolusi Tinggi Pulau Bali</p>
+                <a href="https://tanahair.indonesia.go.id" target="_blank" class="ref-link">tanahair.indonesia.go.id <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+            </div>
+            <div class="ref-card">
+                <div class="ref-icon"><i class="fa-brands fa-openstreetmap"></i></div>
+                <h4>OpenStreetMap</h4>
+                <p>Data infrastruktur, jalan, dan batas administrasi berbasis komunitas</p>
+                <a href="https://www.openstreetmap.org" target="_blank" class="ref-link">openstreetmap.org <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+            </div>
+            <div class="ref-card">
+                <div class="ref-icon"><i class="fa-solid fa-city"></i></div>
+                <h4>RTRW Provinsi Bali</h4>
+                <p>Rencana Tata Ruang Wilayah Provinsi Bali — Pola Ruang dan Kawasan Lindung</p>
+            </div>
+            <div class="ref-card">
+                <div class="ref-icon"><i class="fa-solid fa-building-columns"></i></div>
+                <h4>Kementerian PUPR</h4>
+                <p>Data jaringan jalan nasional, jembatan, dan rencana infrastruktur Kementerian PUPR RI</p>
+                <a href="https://www.pu.go.id" target="_blank" class="ref-link">pu.go.id <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     FOOTER
+═══════════════════════════════════════════════ -->
+<footer class="footer">
+    <div class="footer-main">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <div class="footer-logo">
+                        <i class="fa-solid fa-route"></i>
+                    </div>
+                    <h3>WebGIS LCPA Bali</h3>
+                    <p>Analisis Jalur Optimal Pembangunan Jalan Tol Bali Menggunakan Least Cost Path Analysis (LCPA)</p>
+                    <div class="footer-socials">
+                        <a href="#" title="GitHub"><i class="fa-brands fa-github"></i></a>
+                        <a href="#" title="Email"><i class="fa-solid fa-envelope"></i></a>
+                        <a href="#" title="LinkedIn"><i class="fa-brands fa-linkedin"></i></a>
+                    </div>
+                </div>
+                <div class="footer-info">
+                    <h4>Informasi Akademik</h4>
+                    <ul>
+                        <li><i class="fa-solid fa-book"></i> Mata Kuliah: Sistem Informasi Geografis / WebGIS</li>
+                        <li><i class="fa-solid fa-compass-drafting"></i> Departemen: Teknik Geomatika</li>
+                        <li><i class="fa-solid fa-university"></i> Institut Teknologi Sepuluh Nopember</li>
+                        <li><i class="fa-solid fa-calendar"></i> Tahun: 2026</li>
+                    </ul>
+                </div>
+                <div class="footer-nav">
+                    <h4>Navigasi</h4>
+                    <ul>
+                        <li><a href="#beranda">Beranda</a></li>
+                        <li><a href="#peta">Peta Interaktif</a></li>
+                        <li><a href="#metodologi">Metodologi</a></li>
+                        <li><a href="#dashboard">Dashboard</a></li>
+                        <li><a href="#analisis">Analisis</a></li>
+                        <li><a href="#tim">Tim Penyusun</a></li>
+                        <li><a href="#referensi">Referensi</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <div class="container">
+            <p>&copy; 2026 Departemen Teknik Geomatika — Institut Teknologi Sepuluh Nopember. Seluruh hak dilindungi.</p>
+        </div>
+    </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
